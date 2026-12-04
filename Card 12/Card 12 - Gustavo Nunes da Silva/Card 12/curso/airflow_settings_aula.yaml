@@ -1,0 +1,26 @@
+# aqui ficam as connections, pools e variables só pra rodar local
+airflow:
+  connections:
+    - conn_id:
+      conn_type:
+      conn_host:
+      conn_schema:
+      conn_login:
+      conn_password:
+      conn_port:
+      conn_extra:
+        example_extra_field: example-value
+  pools:
+    - pool_name:
+      pool_slot:
+      pool_description:
+  variables:
+    - variable_name:
+      variable_value:
+# configuração do email que o EmailOperator usa, coloquei só placeholder, não subo senha de verdade
+AIRFLOW__SMTP__SMTP_HOST: smtp.gmail.com
+AIRFLOW__SMTP__SMTP_STARTTLS: "True"
+AIRFLOW__SMTP__SMTP_USER: User gmail
+AIRFLOW__SMTP__SMTP_PASSWORD: user senha
+AIRFLOW__SMTP__SMTP_PORT: 587
+AIRFLOW__SMTP__SMTP_MAIL_FROM: user gmail
