@@ -1,4 +1,4 @@
-# dag da prática, no tema do meu app que identifica escorpião
+
 # a ideia é limpar os registros brutos todo dia antes de qualquer coisa usar esse dado
 import csv
 import json
@@ -10,7 +10,7 @@ from airflow.operators.bash import BashOperator
 from airflow.operators.python import PythonOperator
 from airflow.sensors.python import PythonSensor
 
-# pasta onde ficam os arquivos, no astro é essa, mas dá pra trocar pela variável de ambiente
+# pasta onde ficam os arquivos no astro é essa mas dá pra trocar pela variável de ambiente
 PASTA = os.environ.get("ESCORPIOES_DIR", "/usr/local/airflow/dags/files")
 ENTRADA = f"{PASTA}/registros_escorpioes_pratica.txt"
 SAIDA = f"{PASTA}/saida_escorpioes"
@@ -22,7 +22,7 @@ MAX_CM = 20.0
 
 def arquivo_existe():
     # é isso que o sensor fica perguntando de tempos em tempos
-    # se eu não checar antes, a task de limpeza quebra quando o arquivo atrasa
+    # se eu não checar antes a task de limpeza quebra quando o arquivo atrasa
     return os.path.exists(ENTRADA)
 
 
@@ -35,14 +35,14 @@ def limpar_registros(ds, **_):
 
     with open(ENTRADA, encoding="utf-8") as f:
         for linha in csv.DictReader(f, delimiter=";"):
-            # espécie, local e data juntos me dizem se é o mesmo bicho lançado duas vezes
+            # espécie local e data juntos me dizem se é o mesmo bicho lançado duas vezes
             chave = (linha["especie"], linha["local"], linha["data"])
             if chave in vistos:
                 descartados["duplicado"] += 1
                 continue
             vistos.add(chave)
 
-            # registro sem tamanho não entra na média, então descarto antes
+            # registro sem tamanho não entra na média então descarto antes
             if linha["comprimento_cm"].strip() == "":
                 descartados["sem_tamanho"] += 1
                 continue
@@ -56,18 +56,18 @@ def limpar_registros(ds, **_):
             # guardo o registro já com o tamanho virado número, não mais texto
             validos.append({**linha, "comprimento_cm": tamanho})
 
-    # sobrescrevo sempre o mesmo arquivo da data, rodar de novo da o mesmo resultado
+    # sobrescrevo sempre o mesmo arquivo da data rodar de novo da o mesmo resultado
     with open(f"{SAIDA}/limpos_{ds}.json", "w", encoding="utf-8") as f:
         json.dump(validos, f, ensure_ascii=False, indent=2)
 
-    # só a contagem vai pro xcom, os registros mesmo vão pelo arquivo
+    # só a contagem vai pro xcom os registros mesmo vão pelo arquivo
     return {"validos": len(validos), "descartados": descartados}
 
 
 def gerar_resumo(ds, ti, **_):
     # pego do xcom só os números que a task anterior devolveu
     resultado = ti.xcom_pull(task_ids="limpar_registros")
-    # e leio os registros do json, porque dado grande não passa por xcom
+    # e leio os registros do json porque dado grande não passa por xcom
     with open(f"{SAIDA}/limpos_{ds}.json", encoding="utf-8") as f:
         dados = json.load(f)
 
@@ -76,11 +76,11 @@ def gerar_resumo(ds, ti, **_):
     for r in dados:
         por_especie.setdefault(r["especie"], []).append(r["comprimento_cm"])
 
-    # monto o relatório linha por linha, primeiro o que entrou e o que caiu fora
+    # monto o relatório linha por linha primeiro o que entrou e o que caiu fora
     linhas = [f"resumo do dia {ds}", f"registros validos: {resultado['validos']}"]
     for motivo, qtd in resultado["descartados"].items():
         linhas.append(f"descartados por {motivo}: {qtd}")
-    # e depois a média de tamanho por espécie, ordenada pra sair sempre igual
+    # e depois a média de tamanho por espécie ordenada pra sair sempre igual
     for especie, tamanhos in sorted(por_especie.items()):
         media = sum(tamanhos) / len(tamanhos)
         linhas.append(f"{especie}: {len(tamanhos)} registros, media {media:.2f} cm")
@@ -99,12 +99,12 @@ with DAG(
     schedule="@daily",
     # deixo falso pra ele não criar de uma vez todas as execuções perdidas desde novembro
     catchup=False,
-    # o que vale pra todas as tasks, se uma falhar ele tenta mais uma vez depois de um minuto
+    # o que vale pra todas as tasks se uma falhar ele tenta mais uma vez depois de um minuto
     default_args={"owner": "gustavo", "retries": 1, "retry_delay": timedelta(minutes=1)},
     tags=["pratica", "escorpioes"],
 ) as dag:
 
-    # fica perguntando de 5 em 5 segundos se o arquivo chegou, desiste em 30
+    # fica perguntando de 5 em 5 segundos se o arquivo chegou desiste em 30
     esperar_arquivo = PythonSensor(
         task_id="esperar_arquivo",
         python_callable=arquivo_existe,
@@ -112,13 +112,13 @@ with DAG(
         timeout=30,
     )
 
-    # o -p não reclama se a pasta já existir, então posso rodar quantas vezes quiser
+    # o -p não reclama se a pasta já existir então posso rodar quantas vezes quiser
     criar_pasta = BashOperator(
         task_id="criar_pasta",
         bash_command=f"mkdir -p {SAIDA}",
     )
 
-    # tira duplicata, vazio e tamanho inválido e grava o json do dia
+    # tira duplicata vazio e tamanho inválido e grava o json do dia
     limpar = PythonOperator(
         task_id="limpar_registros",
         python_callable=limpar_registros,
@@ -130,7 +130,7 @@ with DAG(
         python_callable=gerar_resumo,
     )
 
-    # esse é o único que acrescenta linha em vez de sobrescrever, de propósito
+    # esse é o único que acrescenta linha em vez de sobrescrever de propósito
     avisar = BashOperator(
         task_id="avisar_fim",
         bash_command=f'echo "pipeline dos escorpioes terminou em $(date)" >> {SAIDA}/log_pratica.txt',
