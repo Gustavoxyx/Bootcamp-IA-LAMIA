@@ -1,0 +1,11 @@
+especie;local;comprimento_cm;data
+Tityus serrulatus;Campinas;7.0;2026-11-02
+Tityus serrulatus;Belo Horizonte;6.5;2026-11-03
+Tityus bahiensis;Sao Paulo;7.5;2026-11-03
+Tityus bahiensis;Sao Paulo;7.5;2026-11-03
+Tityus stigmurus;Recife;6.0;2026-11-05
+Tityus serrulatus;Goiania;;2026-11-06
+Tityus obscurus;Belem;9.0;2026-11-07
+Tityus stigmurus;Natal;5.8;2026-11-08
+Tityus serrulatus;Uberlandia;-3.0;2026-11-09
+Tityus bahiensis;Curitiba;8.0;2026-11-10
